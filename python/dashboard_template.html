@@ -1,0 +1,31 @@
+<!doctype html><meta charset="utf-8"><title>Loan Default Risk Dashboard</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{font-family:Arial,sans-serif;margin:20px;background:#fff;color:#222;-webkit-print-color-adjust:exact}label{margin-right:12px}.k{display:inline-block;border:1px solid #ec407a;border-radius:6px;padding:8px 14px;margin:8px 8px 0 0}.k b{display:block;font-size:20px}
+table{border-collapse:collapse;width:100%;margin-bottom:8px;font-size:13px}td,th{border-bottom:1px solid #ddd;padding:4px 8px;text-align:left}tr.c{cursor:pointer}tr.c:hover{background:#fce4ec}.bar{background:#ec407a;height:10px}.w{width:35%}h1{color:#c2185b}h3{color:#00838f}th{background:#b2ebf2}.k:nth-child(odd){background:#fce4ec;border-color:#ec407a}.k:nth-child(even){background:#e0f7fa;border-color:#00acc1}h3:nth-of-type(even)+table .bar{background:#26c6da}</style>
+<h1>Loan Default Risk Dashboard</h1><p>LendingClub loans issued 2007–2011. Completed loans only. Click a row to drill down.</p>
+<div id="s"></div><div id="kp"></div><div id="v"></div>
+<script>
+const R=__DATA__,F={Year:1,Term:2,'Risk band':7},sel={},open={};
+const views=[['Risk band',7,null],['Grade → Sub-grade',3,4],['Income band → Loan',5,0],['Purpose → Loan',6,0]];
+const ORD=['Low','Medium','High','Under $40k','$40k - <$70k','$70k - <$100k','$100k - <$150k','$150k+'];
+const pct=(a,b)=>b?(100*a/b).toFixed(1)+'%':'-',money=n=>'$'+n.toLocaleString('en-US');
+for(const[n,i]of Object.entries(F)){const l=document.createElement('label'),e=document.createElement('select');l.textContent=n+' ';
+e.add(new Option('All',''));[...new Set(R.map(r=>String(r[i])))].sort().forEach(v=>e.add(new Option(v)));
+e.onchange=()=>{sel[i]=e.value;draw()};l.append(e);document.getElementById('s').append(l)}
+function groups(a,i){const m=new Map();a.forEach(r=>{if(!m.has(r[i]))m.set(r[i],[]);m.get(r[i]).push(r)});
+return[...m].sort((x,y)=>ORD.indexOf(x[0])-ORD.indexOf(y[0])||String(x[0]).localeCompare(y[0]))}
+function table(a,i,onclick){const t=document.createElement('table');t.innerHTML='<tr><th>Group<th>Loans<th>Defaults<th>Default rate<th class="w">';
+for(const[k,g]of groups(a,i)){const d=g.reduce((s,r)=>s+r[9],0),tr=t.insertRow();
+[k,g.length.toLocaleString(),d,pct(d,g.length),''].forEach(x=>tr.insertCell().textContent=x);
+tr.cells[4].innerHTML='<div class="bar" style="width:'+100*d/g.length+'%"></div>';if(onclick){tr.className='c';tr.onclick=()=>onclick(k,g)}}return t}
+function draw(){const a=R.filter(r=>Object.entries(sel).every(([i,v])=>!v||String(r[i])===v));
+const n=a.length,d=a.reduce((s,r)=>s+r[9],0),f=a.reduce((s,r)=>s+r[8],0),l=a.reduce((s,r)=>s+r[10],0);
+document.getElementById('kp').innerHTML=[['Completed loans',n.toLocaleString()],['Total funded',money(f)],['Default rate',pct(d,n)],['Net loss rate',pct(l,f)]].map(x=>'<span class="k">'+x[0]+'<b>'+x[1]+'</b></span>').join('');
+const v=document.getElementById('v');v.textContent='';
+views.forEach(([title,i,sub],j)=>{const h=document.createElement('h3');h.textContent=title;v.append(h);
+v.append(table(a,i,sub===null?null:k=>{open[j]=open[j]===k?null:k;draw()}));
+if(open[j]!=null){const g=a.filter(r=>r[i]===open[j]),p=document.createElement('h4');p.textContent=open[j]+(sub?'':' (top 25 loans by amount)');v.append(p);
+if(sub)v.append(table(g,sub));else{const t=document.createElement('table');t.innerHTML='<tr><th>Loan ID<th>Grade<th>Amount<th>Result';
+[...g].sort((x,y)=>y[8]-x[8]).slice(0,25).forEach(r=>{const tr=t.insertRow();[r[0],r[4],money(r[8]),r[9]?'Charged Off':'Fully Paid'].forEach(x=>tr.insertCell().textContent=x)});v.append(t)}}})}
+draw();
+</script>

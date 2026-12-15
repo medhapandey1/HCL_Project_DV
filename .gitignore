@@ -1,0 +1,35 @@
+# Raw and cleaned datasets (keep folder placeholders only)
+data/raw/*
+!data/raw/.gitkeep
+data/clean/*
+!data/clean/.gitkeep
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+env/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Environment & secrets
+.env
+.env.*
+
+# SQL / local databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Power BI temporary / lock files
+*.pbix~*
+~$*.pbix
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
